@@ -4,19 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Pant-4B Research</title>
+  <title>Multilingual LLM Research · Harry Edwards</title>
+  <meta name="description" content="Harry Edwards explores how language models work across Welsh and English. Read the research and try Pant-4B.">
   <link rel="stylesheet" href="articles/pant-4b-interpretability/article.css">
 </head>
 <body>
   <main class="research-home">
-    <h1>Pant-4B Research</h1>
-    <ul>
-      <li>
-        <h2><a href="articles/pant-4b-interpretability/">AI Code-Switching: Why a Fine-Tuned LLM Thinks Like a Second-Language Learner</a></h2>
-        <p>Estimated read time: ~15 minutes</p>
-      </li>
-    </ul>
-    <a href="https://huggingface.co/hledwards33/Pant-4B">Pant-4B on Hugging Face</a>
+    <div class="intro">
+      <h1>Multilingual<br>LLM <em>Research</em></h1>
+      <svg class="terrain" viewBox="0 0 500 390" aria-hidden="true">
+        <defs>
+          <path id="peak" d="M0 0 C90 0 140 -177 208 -130 S288 -28 360 -72 S447 -117 500 0"/>
+          <path id="hill" d="M0 0 C130 -123 185 49 300 -50 S440 -93 500 0"/>
+          <path id="slope" d="M0 0 C150 40 270 -118 375 -38 S464 -18 500 0"/>
+        </defs>
+        <circle cx="317" cy="108" r="77" fill="var(--sun)"/>
+        <g fill="var(--paper)" stroke-width="1.65">
+          <g transform="translate(0 235)" stroke="var(--accent)"><use href="#peak" transform="translate(0 0) scale(1 1.000)"/><use href="#peak" transform="translate(0 3.28125) scale(1 0.977)"/><use href="#peak" transform="translate(0 6.5625) scale(1 0.954)"/><use href="#peak" transform="translate(0 9.84375) scale(1 0.931)"/><use href="#peak" transform="translate(0 13.125) scale(1 0.907)"/><use href="#peak" transform="translate(0 16.40625) scale(1 0.884)"/><use href="#peak" transform="translate(0 19.6875) scale(1 0.861)"/><use href="#peak" transform="translate(0 22.96875) scale(1 0.838)"/><use href="#peak" transform="translate(0 26.25) scale(1 0.815)"/><use href="#peak" transform="translate(0 29.53125) scale(1 0.792)"/><use href="#peak" transform="translate(0 32.8125) scale(1 0.769)"/><use href="#peak" transform="translate(0 36.09375) scale(1 0.746)"/><use href="#peak" transform="translate(0 39.375) scale(1 0.723)"/><use href="#peak" transform="translate(0 42.65625) scale(1 0.699)"/><use href="#peak" transform="translate(0 45.9375) scale(1 0.676)"/><use href="#peak" transform="translate(0 49.21875) scale(1 0.653)"/><use href="#peak" transform="translate(0 52.5) scale(1 0.630)"/><use href="#peak" transform="translate(0 55.78125) scale(1 0.607)"/><use href="#peak" transform="translate(0 59.0625) scale(1 0.584)"/><use href="#peak" transform="translate(0 62.34375) scale(1 0.561)"/><use href="#peak" transform="translate(0 65.625) scale(1 0.537)"/><use href="#peak" transform="translate(0 68.90625) scale(1 0.514)"/><use href="#peak" transform="translate(0 72.1875) scale(1 0.491)"/><use href="#peak" transform="translate(0 75.46875) scale(1 0.468)"/><use href="#peak" transform="translate(0 78.75) scale(1 0.445)"/><use href="#peak" transform="translate(0 82.03125) scale(1 0.422)"/><use href="#peak" transform="translate(0 85.3125) scale(1 0.399)"/><use href="#peak" transform="translate(0 88.59375) scale(1 0.376)"/><use href="#peak" transform="translate(0 91.875) scale(1 0.353)"/><use href="#peak" transform="translate(0 95.15625) scale(1 0.329)"/><use href="#peak" transform="translate(0 98.4375) scale(1 0.306)"/><use href="#peak" transform="translate(0 101.71875) scale(1 0.283)"/></g>
+          <g transform="translate(0 258)" stroke="var(--ink)"><use href="#hill" transform="translate(0 0) scale(1 1.000)"/><use href="#hill" transform="translate(0 3.4615384615384617) scale(1 0.972)"/><use href="#hill" transform="translate(0 6.923076923076923) scale(1 0.943)"/><use href="#hill" transform="translate(0 10.384615384615385) scale(1 0.915)"/><use href="#hill" transform="translate(0 13.846153846153847) scale(1 0.886)"/><use href="#hill" transform="translate(0 17.30769230769231) scale(1 0.858)"/><use href="#hill" transform="translate(0 20.76923076923077) scale(1 0.829)"/><use href="#hill" transform="translate(0 24.23076923076923) scale(1 0.801)"/><use href="#hill" transform="translate(0 27.692307692307693) scale(1 0.772)"/><use href="#hill" transform="translate(0 31.153846153846153) scale(1 0.744)"/><use href="#hill" transform="translate(0 34.61538461538462) scale(1 0.715)"/><use href="#hill" transform="translate(0 38.07692307692307) scale(1 0.687)"/><use href="#hill" transform="translate(0 41.53846153846154) scale(1 0.658)"/><use href="#hill" transform="translate(0 45) scale(1 0.630)"/><use href="#hill" transform="translate(0 48.46153846153846) scale(1 0.602)"/><use href="#hill" transform="translate(0 51.92307692307692) scale(1 0.573)"/><use href="#hill" transform="translate(0 55.38461538461539) scale(1 0.545)"/><use href="#hill" transform="translate(0 58.84615384615385) scale(1 0.516)"/><use href="#hill" transform="translate(0 62.30769230769231) scale(1 0.488)"/><use href="#hill" transform="translate(0 65.76923076923076) scale(1 0.459)"/><use href="#hill" transform="translate(0 69.23076923076924) scale(1 0.431)"/><use href="#hill" transform="translate(0 72.6923076923077) scale(1 0.402)"/><use href="#hill" transform="translate(0 76.15384615384615) scale(1 0.374)"/><use href="#hill" transform="translate(0 79.61538461538461) scale(1 0.345)"/><use href="#hill" transform="translate(0 83.07692307692308) scale(1 0.317)"/><use href="#hill" transform="translate(0 86.53846153846155) scale(1 0.288)"/></g>
+          <g transform="translate(0 283)" stroke="var(--accent)"><use href="#slope" transform="translate(0 0) scale(1 1.000)"/><use href="#slope" transform="translate(0 4) scale(1 0.963)"/><use href="#slope" transform="translate(0 8) scale(1 0.926)"/><use href="#slope" transform="translate(0 12) scale(1 0.889)"/><use href="#slope" transform="translate(0 16) scale(1 0.852)"/><use href="#slope" transform="translate(0 20) scale(1 0.815)"/><use href="#slope" transform="translate(0 24) scale(1 0.778)"/><use href="#slope" transform="translate(0 28) scale(1 0.741)"/><use href="#slope" transform="translate(0 32) scale(1 0.704)"/><use href="#slope" transform="translate(0 36) scale(1 0.667)"/><use href="#slope" transform="translate(0 40) scale(1 0.630)"/><use href="#slope" transform="translate(0 44) scale(1 0.593)"/><use href="#slope" transform="translate(0 48) scale(1 0.556)"/><use href="#slope" transform="translate(0 52) scale(1 0.519)"/><use href="#slope" transform="translate(0 56) scale(1 0.482)"/><use href="#slope" transform="translate(0 60) scale(1 0.445)"/><use href="#slope" transform="translate(0 64) scale(1 0.408)"/><use href="#slope" transform="translate(0 68) scale(1 0.371)"/><use href="#slope" transform="translate(0 72) scale(1 0.334)"/><use href="#slope" transform="translate(0 76) scale(1 0.297)"/></g>
+        </g>
+      </svg>
+      <section aria-label="Author">
+        <h2>Harry Edwards</h2>
+        <p>I built Pant-4B, a Welsh-first language model. I study how multilingual models reason and what happens inside them when they switch languages.</p>
+        <div class="profiles">
+          <a href="https://www.linkedin.com/in/harry-e-09a656159/">LinkedIn</a>
+          <a href="https://github.com/hledwards33">GitHub</a>
+          <a href="https://huggingface.co/hledwards33">Hugging Face</a>
+        </div>
+      </section>
+    </div>
+    <div class="library">
+      <section>
+        <h2>Blog</h2>
+        <a class="feature" href="articles/pant-4b-interpretability/">
+          <h3>AI Code-Switching: Why a Fine-Tuned LLM Thinks Like a Second-Language Learner</h3>
+          <span>Estimated read time: ~15 minutes</span>
+        </a>
+      </section>
+      <section>
+        <h2>Models</h2>
+        <a class="feature" href="https://huggingface.co/hledwards33/Pant-4B">
+          <h3>Pant-4B</h3>
+          <p>Welsh-first · 4.21B parameters</p>
+          <span>View on Hugging Face</span>
+        </a>
+      </section>
+    </div>
   </main>
 </body>
 </html>
