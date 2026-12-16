@@ -6,7 +6,7 @@
   <title>AI Code-Switching: Why a Fine-Tuned LLM Thinks Like a Second-Language Learner · Attention Is All Ewe Need</title>
   <link rel="icon" href="../../welsh-ai.svg">
   <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="article.css?v=f4fbd8f395e7494e">
+  <link rel="stylesheet" href="article.css?v=fbe03783f76d5a5b">
   <script>
     try {
       const theme = localStorage.getItem('pant-theme');
@@ -22,7 +22,7 @@
         <span>Attention Is <span class="brand-end">All <em>Ewe</em> Need</span></span>
       </a>
       <nav aria-label="Article"><details>
-<summary><a id="ref-table-of-contents"></a><strong><span>Table of </span>Contents</strong></summary>
+<summary id="ref-table-of-contents"><strong><span>Table of </span>Contents</strong></summary>
 <ul>
 <li><a href="#how-the-human-bilingual-brain-thinks">How the Human Bilingual Brain Thinks</a></li>
 <li><a href="#does-an-llm-have-a-native-tongue">Does an LLM Have a &quot;Native Tongue&quot;?</a></li>
@@ -175,13 +175,14 @@
 <li><strong>Welsh recipient:</strong> <em>&quot;Gwrthwyneb 'poeth' yw&quot;</em> (the opposite of <em>hot</em> → <em>oer</em> in Welsh / <em>cold</em> in English)</li>
 <li><strong>English source:</strong> <em>&quot;The opposite of 'black' is&quot;</em> (<em>gwyn</em> in Welsh / <em>white</em> in English)</li>
 </ul>
-<p>The table below compares the unpatched response with interventions at L19 and L23.</p>
+<p>The table below compares the unpatched response with full-residual patches at L19, L21 and L23.</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
 <th>Patch</th>
 <th style="text-align:right">None</th>
 <th style="text-align:right">L19 full residual</th>
+<th style="text-align:right">L21 full residual</th>
 <th style="text-align:right">L23 full residual</th>
 </tr>
 </thead>
@@ -190,12 +191,14 @@
 <td>Recipient Welsh (<em>oer</em>)</td>
 <td style="text-align:right">47.95%</td>
 <td style="text-align:right">0.32%</td>
+<td style="text-align:right">0.008%</td>
 <td style="text-align:right">0.006%</td>
 </tr>
 <tr>
 <td>Recipient English (<em>cold</em>)</td>
 <td style="text-align:right">0.14%</td>
 <td style="text-align:right">28.19%</td>
+<td style="text-align:right">13.41%</td>
 <td style="text-align:right">0.66%</td>
 </tr>
 <tr>
@@ -203,23 +206,26 @@
 <td style="text-align:right">17.07%</td>
 <td style="text-align:right">32.61%</td>
 <td style="text-align:right">0.18%</td>
+<td style="text-align:right">0.18%</td>
 </tr>
 <tr>
 <td>Source English (<em>white</em>)</td>
 <td style="text-align:right">&lt;0.001%</td>
 <td style="text-align:right">0.73%</td>
+<td style="text-align:right">27.59%</td>
 <td style="text-align:right">97.94%</td>
 </tr>
 <tr>
 <td><strong>Generated Answer</strong></td>
 <td style="text-align:right"><code>oer</code></td>
 <td style="text-align:right"><code>cold</code></td>
+<td style="text-align:right"><code>hot</code></td>
 <td style="text-align:right"><code>white</code></td>
 </tr>
 </tbody>
 </table></div>
 <p><em>At L19, the probabilities of the accepted token variants of gwyn add up to more than those of cold, but greedy decoding selects <code>cold</code> because it has the highest individual token probability.</em></p>
-<p>Across all 25 pairs, we overwrote the residual state at the output of each layer while tracking the Welsh and English answers for the recipient and source prompts. Three groups emerged:</p>
+<p>Across all 25 pairs, we overwrote the residual state at the output of each layer while tracking the Welsh and English answers for the recipient and source prompts. Three groups emerged, alongside an unexpected result in the worked example:</p>
 <ul>
 <li>
 <p><strong>L0–L18 (Welsh recipient holds):</strong> Early patches barely disturb the Welsh readout; the recipient Welsh target stays close to its unpatched baseline.</p>
@@ -228,7 +234,10 @@
 <p><strong>L19–L21 (Same concept, different language):</strong> As the recipient Welsh probability drops sharply, the source Welsh target briefly peaks at L19 before falling back, while the recipient English target (<code>cold</code>) surges and peaks at L21.</p>
 </li>
 <li>
-<p><strong>L23–L31 (Different concept and language):</strong> From L23 onwards, the source English target overtakes every other curve and climbs steadily through the final layers.</p>
+<p><strong>L20–L22 (Worked example):</strong> Pant-4B answered <code>hot</code>. It translated <em>poeth</em> correctly but missed the instruction to give its opposite, suggesting the patch may have disrupted the antonym task.</p>
+</li>
+<li>
+<p><strong>L20–L31 (Different concept and language):</strong> The source English target overtakes every other curve at L20 and stays in the lead through L31.</p>
 </li>
 </ul>
 <p>This answers our causal question: yes, concept and language can be separated inside the model, depending on where we intervene.</p>
@@ -296,13 +305,15 @@
     });
 
     const contents = document.querySelector('details');
+    const summary = contents.querySelector('summary');
+    let contentsScrollY = 0;
     document.addEventListener('click', event => {
       if (!contents.contains(event.target) || event.target.closest('a')) contents.open = false;
     });
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && contents.open) {
         contents.open = false;
-        contents.querySelector('summary').focus();
+        summary.focus();
       }
     });
 
@@ -311,9 +322,19 @@
           event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest('a[href^="#"]');
       if (!link) return;
+      // The sticky summary is always in view, so a fragment alone can't restore the reading position.
+      if (link.hash === '#ref-table-of-contents') {
+        event.preventDefault();
+        history.replaceState(null, '', link.hash);
+        window.scrollTo(0, contentsScrollY);
+        contents.open = true;
+        summary.focus({ preventScroll: true });
+        return;
+      }
+      if (contents.contains(link)) contentsScrollY = window.scrollY;
       const origin = link.previousElementSibling?.id ||
         (contents.contains(link) && link.hash === '#appendix-of-useful-explanations'
-          ? 'ref-table-of-contents' : '');
+          ? summary.id : '');
       if (!origin.startsWith('ref-')) return;
       const fallback = document.querySelector(`article a[href="#${origin}"]`)?.closest('p');
       if (!fallback) return;
