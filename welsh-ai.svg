@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="162 150 930 930" width="930" height="930" role="img" aria-labelledby="title">
+  <title id="title">Welsh hills and a rising sun in a speech bubble</title>
+  <style>
+    .ridge { stroke: #006b62 }
+    .valley { stroke: #152e32 }
+    .sun { fill: #e47946 }
+    .small { display: none }
+    @media (prefers-color-scheme: dark) {
+      .ridge { stroke: #83d6c6 }
+      .valley { stroke: #faf8f2 }
+      .sun { fill: #f19560 }
+    }
+    @media (max-width: 79px), (max-height: 79px) {
+      .large { display: none }
+      .small { display: inline }
+    }
+  </style>
+  <defs>
+    <clipPath id="sky">
+      <path d="M200 160H1060V525 C970 428 891 398 782 473 C678 463 611 288 497 288 C394 288 340 443 217 513Z"/>
+    </clipPath>
+    <clipPath id="far">
+      <path d="M200 200H1050V527 C956 424 877 411 782 473 C698 528 650 600 557 600 C493 600 441 564 373 564 C301 564 253 599 207 629Z"/>
+    </clipPath>
+    <clipPath id="middle">
+      <path d="M200 370H1060V750 C915 674 836 652 753 652 C587 652 468 795 221 741Z"/>
+    </clipPath>
+  </defs>
+  <g class="large" fill="none" stroke-width="16">
+    <circle class="sun" cx="765" cy="337" r="141" clip-path="url(#sky)"/>
+    <g class="ridge" clip-path="url(#far)">
+      <path d="M224 509 C342 438 394 288 497 288 S678 473 792 473"/>
+      <path d="M216 537 C339 477 399 331 499 331 S675 495 787 495"/>
+      <path d="M211 565 C338 517 404 375 501 375 S673 518 781 518"/>
+      <path d="M209 594 C338 550 408 419 504 419 S673 541 775 541"/>
+      <path d="M274 625 C360 588 411 465 507 465 S671 567 769 567"/>
+      <path d="M209 663 C339 629 416 512 510 512 S671 592 763 592"/>
+    </g>
+    <g class="valley" clip-path="url(#middle)">
+      <path d="M209 627 C253 599 301 564 373 564 C441 564 493 600 557 600 C650 600 698 528 782 473 C875 412 949 420 1034 520"/>
+      <path d="M213 658 C265 625 305 599 374 599 C443 599 490 629 555 629 C683 629 754 480 883 480 C943 480 993 516 1041 567"/>
+      <path d="M219 687 C274 656 314 635 375 635 C443 635 483 659 554 659 C684 659 749 522 879 522 C941 522 998 561 1044 607"/>
+      <path d="M228 716 C279 689 324 673 378 673 C443 673 490 692 554 692 C678 692 747 565 874 565 C941 565 996 602 1040 642"/>
+      <path d="M570 734 C676 728 745 611 869 611 C937 611 990 646 1034 679"/>
+    </g>
+    <g class="ridge">
+      <path d="M237 759 C443 804 575 652 753 652 C850 652 933 684 1018 729"/>
+      <path d="M256 791 C451 831 581 694 752 694 C843 694 925 724 1002 762"/>
+      <path d="M279 826 C460 852 590 736 750 736 C842 736 918 762 984 795"/>
+      <path d="M962 827 C895 798 825 780 749 780 C589 780 454 877 316 862 Q316 921 246 1026 Q326 944 416 934 C499 926 622 870 746 870 C797 870 847 877 883 890 C779 973 629 1000 456 950" stroke-linejoin="round"/>
+      <path d="M932 860 C868 837 810 825 747 825 C611 825 501 886 407 898 Q330 907 280 970"/>
+    </g>
+  </g>
+  <g class="small" fill="none" stroke-width="53" stroke-linecap="round">
+    <circle class="sun" cx="797" cy="334" r="149"/>
+    <path class="ridge" d="M228 518 C330 452 380 309 484 309 C572 309 603 406 684 465 M233 634 C357 562 388 450 482 450 C536 450 565 494 605 523"/>
+    <path class="valley" d="M259 746 C446 590 486 772 676 621 S927 489 1021 594 M490 808 C737 824 792 545 1017 730"/>
+    <path class="ridge" stroke-linejoin="round" d="M357 842 Q357 929 272 1024 C476 883 620 981 782 841 Q875 766 958 850 Q804 1019 577 997"/>
+  </g>
+</svg>
