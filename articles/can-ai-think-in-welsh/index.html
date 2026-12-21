@@ -51,7 +51,7 @@
           <svg viewBox="0 0 20 20" width="17" height="17" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true">
             <circle cx="10" cy="10" r="8"/><path d="M10 5v5l4 2"/>
           </svg>
-          Estimated read time: ~11 minutes
+          Estimated read time: ~10 minutes
         </p>
       </div>
       <svg class="landscape" viewBox="0 0 520 360" aria-hidden="true">
@@ -73,12 +73,12 @@
 Mae'r eira yn …
 Un, dau, tri, pedwar, …</p>
 <p>If you speak Welsh, you probably finished those sentences in your head with <em>las</em>, <em>wyn</em> and <em>pump</em>. Now think back. Did <em>blue</em>, <em>white</em> or <em>five</em> cross your mind before the Welsh words came to you?</p>
-<p>In <a href="https://hledwards33.github.io/attention-is-all-ewe-need/articles/ai-code-switching/">our first post exploring bilingual AI</a>, we asked a similar question of a language model and discovered something rather curious. We asked Pant-4B a question in Welsh. It answered correctly in Welsh. Yet when we looked inside the model, we could often see the English answer emerging several layers before its Welsh equivalent. Like a second-language learner, the model appeared to be translating the question into its first language, working out the answer and translating it back into Welsh.</p>
-<p>This time, we're repeating the investigation with a model built using a different approach. With Pant-3.7B-FOCUS, we've rebuilt the model's vocabulary around the Welsh language and trained it to connect that new vocabulary to the knowledge it had already acquired.</p>
-<p>This leads us to a new question. If we change the vocabulary a language model uses, can we change the language it thinks in?</p>
+<p>In <a href="https://hledwards33.github.io/attention-is-all-ewe-need/articles/ai-code-switching/">our first post exploring bilingual AI</a>, we asked a similar question of a language model and discovered something curious. We asked Pant-4B a question in Welsh. It answered correctly in Welsh. Yet when we looked inside the model, we could often see the English answer emerging several layers before its Welsh equivalent. Like a second-language learner, the model appeared to be translating the question into its first language, working out the answer and translating it back into Welsh.</p>
+<p>This time, we're repeating the investigation with a model built using a different approach. With <a href="https://huggingface.co/hledwards33/Pant-3.7B-FOCUS">Pant-3.7B-FOCUS</a>, we've rebuilt the model's vocabulary around the Welsh language and trained it to connect that new vocabulary to the knowledge it had already acquired.</p>
+<p>This led us to a new question. If we change the vocabulary a language model uses, can we change the language it thinks in?</p>
 <h2 id="where-our-first-investigation-left-us">Where Our First Investigation Left Us</h2>
-<p>When we built Pant-4B, we made only a small change to the vocabulary of our base model, Qwen3.5-4B. We added two Welsh letters, “ŵ” and “ŷ”, as individual tokens. We then trained the model on hundreds of millions of tokens of Welsh and bilingual text.</p>
-<p>When we asked Pant-4B in Welsh which season follows spring, it correctly answered “haf”. What interested us was whether the model had arrived at the English word “summer” before producing its Welsh equivalent.</p>
+<p>When we built <a href="https://huggingface.co/hledwards33/Pant-4B">Pant-4B</a>, we made only a small change to the vocabulary of our base model, <a href="https://huggingface.co/Qwen/Qwen3.5-4B">Qwen3.5-4B</a>. We added two Welsh letters, “ŵ” and “ŷ”, as individual tokens. We then trained the model on hundreds of millions of tokens of Welsh and bilingual text.</p>
+<p>When we asked Pant-4B in Welsh which season follows spring, it correctly answered “haf”. We later used this question to investigate whether the model had arrived at the English word “summer” before producing its Welsh equivalent.</p>
 <p>Our hypothesis was that Pant-4B worked out the answer in English and translated it back into Welsh. Three findings stood out when we looked inside the model.</p>
 <ul>
 <li><strong>English appeared first.</strong> Even when asked questions in Welsh, Pant-4B generally favoured the English answer in its intermediate layers. It was only in the final two layers of the model that the Welsh answer became more likely than its English equivalent.</li>
@@ -89,7 +89,7 @@ Un, dau, tri, pedwar, …</p>
 <p>That brought us back to the two letters, “ŵ” and “ŷ”. We'd given Pant-4B a great deal of Welsh to read while leaving almost all of its original vocabulary intact. If we rebuilt the entire vocabulary around Welsh, would we still see the English bias?</p>
 <h2 id="a-focus-on-cymraeg">A FOCUS on Cymraeg</h2>
 <p>To build our new model, Pant-3.7B-FOCUS, we went back to Qwen3.5-4B, the same base model we used for Pant-4B. But this time, we replaced its vocabulary with one built around Welsh.</p>
-<p>We trained a new tokenizer on 150 million words of Welsh-sourced text. The updated tokenizer's 32,768-token vocabulary cut the number of tokens needed to read Welsh by 41% on our validation sample. Below, we show the efficiency gain on the example word Cymraeg.</p>
+<p>We trained a new tokenizer on 150 million words of Welsh-sourced text and the updated tokenizer's 32,768-token vocabulary cut the number of tokens needed to read Welsh by 41% on our validation sample. Below, we show the efficiency gain on the example word <em>Cymraeg</em>.</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -112,20 +112,20 @@ Un, dau, tri, pedwar, …</p>
 </tbody>
 </table></div>
 <p>The next challenge was to integrate the new tokens into Qwen's existing embedding space.</p>
-<p>To do this, we kept Qwen's original embeddings for tokens shared by both vocabularies. We used shared tokens as reference points, or anchors. We then trained a fastText model on Welsh text to learn which tokens appeared in similar contexts.</p>
-<p>For each new token, FOCUS compared its fastText vector with those of the anchors using cosine similarity. The sparsemax function then converted these similarity scores into weights, giving closer matches more influence and assigning zero weight to weaker matches. We used these weights to average the anchors' original Qwen embeddings. This gave 20,547 new tokens their starting point in Qwen's embedding space. The remaining 12 new tokens used byte decomposition.</p>
-<p>To align the new vocabulary with Qwen's existing representations, we froze all 32 decoder layers and trained only the embeddings on 139 million tokens of Welsh text. We then unfroze the decoder and continued pretraining on Welsh documents and instructions so the whole model could adapt. Finally, we used supervised fine-tuning and preference training to refine how Pant-3.7B-FOCUS responded in Welsh.</p>
+<p>To do this, we kept Qwen's original embeddings for tokens shared by both vocabularies. We used shared tokens as reference points (anchors). We then trained a fastText model on Welsh text to learn which tokens appeared in similar contexts.</p>
+<p>For each new token, FOCUS compared its fastText vector with those of the anchors using cosine similarity. The sparsemax function then converted these similarity scores into weights, giving closer matches more influence and assigning zero weight to weaker matches. We used these weights to average the anchors' original Qwen embeddings. This gave 20,547 new tokens their starting point in Qwen's embedding space. The remaining 12 untreated new tokens used byte decomposition.</p>
+<p>To align the new vocabulary with Qwen's existing representations, we froze all 32 decoder layers and trained only the embeddings on 139 million tokens of Welsh text. We then unfroze the decoder and continued pretraining on Welsh documents and instructions so the whole model could adapt. Finally, we used supervised fine-tuning and direct preference optimisation to refine how Pant-3.7B-FOCUS responded in Welsh.</p>
 <h2 id="designing-the-experiment">Designing the Experiment</h2>
-<p>For this investigation, we look inside Pant-3.7B-FOCUS, a 3.65B-parameter Welsh-first (Cymraeg-yn-gyntaf) model built by adapting Qwen3.5-4B (<a href="https://huggingface.co/hledwards33/Pant-3.7B-FOCUS">model details here</a>). Internally, the model has 32 layers. Every fourth layer uses full attention, starting at layer 3. The other 24 use linear attention.</p>
+<p>For this investigation, we look inside Pant-3.7B-FOCUS, a 3.65B-parameter Welsh-first (Cymraeg-yn-gyntaf) model built by adapting Qwen3.5-4B. Internally, the model has 32 layers. Every fourth layer uses full attention, starting at layer 3. The other 24 layers use linear attention.</p>
 <p>We run layer-by-layer introspection locally using 16 GB of shared RAM, so we keep the sample compact and targeted. We start with 60 short probes.</p>
 <ul>
 <li>25 factual questions,</li>
 <li>20 reasoning questions, and</li>
 <li>15 Welsh-only grammar controls (soft mutations such as tad → dad and yes/no questions that require a verb echo, such as “Ydy'r awyr yn las?” → “Ydy”).</li>
 </ul>
-<p>We also ask all 45 factual and reasoning questions in English, bringing the total to 105 prompts.</p>
+<p>We also ask all 45 factual and reasoning questions in English, bringing the total suite to 105 prompts.</p>
 <p>Six questions from our original Pant-4B investigation required replacement because their Welsh and English answers shared possible first tokens under the new tokenizer. We replaced them with similar questions to preserve the original sample size and category distribution.</p>
-<p>We use bfloat16 and greedy decoding with thinking disabled. We keep the 43 prompts for which the opening words of the model's response match the expected Welsh answer. Of these, 38 have English counterparts. All five grammar matches are verb echoes. Compared with the 31 matches in the Pant-4B study, this gives us 12 more prompts to analyse.</p>
+<p>We use bfloat16 and greedy decoding with thinking disabled and keep the 43 prompts for which the opening words of the model's response match the expected Welsh answer. Of these, 38 have English counterparts. All five grammar matches are verb echoes. Compared with the 31 matches in the Pant-4B study, this gives us 12 more prompts to analyse.</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -139,17 +139,17 @@ Un, dau, tri, pedwar, …</p>
 <tbody>
 <tr>
 <td>Pant-4B</td>
-<td style="text-align:right">16/25 (64.0%)</td>
-<td style="text-align:right">9/20 (45.0%)</td>
-<td style="text-align:right">6/15 (40.0%)</td>
-<td style="text-align:right">31/60 (51.7%)</td>
+<td style="text-align:right">16/25</td>
+<td style="text-align:right">9/20</td>
+<td style="text-align:right">6/15</td>
+<td style="text-align:right">31/60</td>
 </tr>
 <tr>
 <td>Pant-3.7B-FOCUS</td>
-<td style="text-align:right">21/25 (84.0%)</td>
-<td style="text-align:right">17/20 (85.0%)</td>
-<td style="text-align:right">5/15 (33.3%)</td>
-<td style="text-align:right">43/60 (71.7%)</td>
+<td style="text-align:right">21/25</td>
+<td style="text-align:right">17/20</td>
+<td style="text-align:right">5/15</td>
+<td style="text-align:right">43/60</td>
 </tr>
 </tbody>
 </table></div>
@@ -159,10 +159,9 @@ Un, dau, tri, pedwar, …</p>
 <p>We apply the logit lens to the residual stream at the final prompt position after each decoder block. At each layer, we pass the residual vector through the model's final RMSNorm and language modelling head, then apply softmax over the vocabulary. This gives us a next-token distribution for each intermediate layer using the same output projection as the final layer.</p>
 <p>For each prompt, we sum the probability mass assigned to the possible first tokens of the Welsh reference answer and do the same for English. We call these our answer scores.</p>
 <figure><a href="figures/pant_3_7b_focus/focus_logit_lens.png"><img src="figures/pant_3_7b_focus/focus_logit_lens.png" alt="Pant-3.7B-FOCUS logit lens by category" width="2684" height="2673" loading="lazy"></a><figcaption>Figure 1. Panels A–D show mean first-token answer scores. Panel E shows the mean logit gap (Welsh minus English). Positive values favour Welsh and negative values favour English.</figcaption></figure>
-<p>English still emerges first. At layer 27, the mean English answer score reaches 59.04%, compared with 7.34% for Welsh. Between layers 28 and 29, the mean Welsh score rises by 35 percentage points. Welsh overtakes English in all three categories. Despite the vocabulary transplant, Welsh takes the lead just one layer earlier than in Pant-4B.</p>
+<p>English still emerges first and remains more prominent through the intermediate layers. Welsh takes the lead one layer earlier in Pant-3.7B-FOCUS and reaches a higher final first-token probability than in Pant-4B. This suggests that the Welsh answer becomes more strongly readable before the model produces its response, while the overall shift from English to Welsh remains late in both models.</p>
 <p>At the embedding stage in Panel E, the mean logit gap shifts from +19.65 in Pant-4B, favouring Welsh, to −9.67 in Pant-3.7B-FOCUS, favouring English. We cannot make a like-for-like comparison here because the vocabulary transplant changed both the output projection and the answer tokens we scored. At this stage, the logit lens reads only the embedding of the final chat-template token, before it reflects any context from the question. Both sets of answers receive near-zero probability.</p>
-<p>The mean logit gap turns positive at L29 in both models, but the Welsh advantage is larger in Pant-3.7B-FOCUS (+4.86 versus +0.61). Panel E compares the highest Welsh and English target logits for each prompt. Panels A–D sum the probabilities of all accepted first tokens in each language. That explains how Pant-4B can have a positive mean logit gap at L29 while English still leads on mean answer score.</p>
-<p>The Welsh grammar controls unexpectedly show little change following the vocabulary transplant. As in Pant-4B, we observe pronounced spikes in English answer probability and a logit gap that strongly favours English before shifting towards Welsh in the final layers. One possible explanation is that the binary distinction between affirmation and negation engages a different internal circuit from those involved in factual and reasoning questions. The model may establish a positive or negative response before determining the appropriate Welsh verb form.</p>
+<p>Unexpectedly, the Welsh grammar controls show little change following the vocabulary transplant. As in Pant-4B, we observe pronounced spikes in English answer probability and a logit gap that strongly favours English before shifting towards Welsh in the final layers. One possible explanation is that the binary distinction between affirmation and negation engages a different internal circuit to those invoked during factual and reasoning questions. The model may establish a positive or negative response before determining the appropriate Welsh verb form.</p>
 <div class="table-wrap" tabindex="0"><table>
 <thead>
 <tr>
@@ -251,8 +250,8 @@ Un, dau, tri, pedwar, …</p>
 </table></div>
 <p>Despite these increases, the Welsh share grows by just 0.21 percentage points. The distribution across layers helps explain why. In Pant-3.7B-FOCUS, 96.3% of the cumulative English score comes from layers 19–28, while 83.5% of the Welsh score comes from the final three layers alone.</p>
 <figure><a href="figures/pant_3_7b_focus/investigation_1_ratio_comparison.png"><img src="figures/pant_3_7b_focus/investigation_1_ratio_comparison.png" alt="Cumulative Welsh-to-English ratios for both models on logarithmic and linear scales." width="3363" height="1355" loading="lazy"></a><figcaption>Figure 1C. Panel A uses a logarithmic scale to show differences below 1 more clearly. Panel B shows the same ratios on a linear scale. Values below the dotted line favour English and those above it favour Welsh.</figcaption></figure>
-<p>By the final layer, the ratios are almost identical for Pant-4B and Pant-3.7B-FOCUS. What stands out is how differently the two models get there. In Pant-4B, the Welsh signal fluctuates considerably before strengthening sharply in the final layers. In Pant-3.7B-FOCUS, both the Welsh answer probabilities and the recovery of the Welsh-to-English ratio follow a smoother, more gradual progression.</p>
-<p>This suggests that Welsh may have become more integrated into the model's internal representational space. Although English remains prominent throughout the intermediate layers, Pant-3.7B-FOCUS appears better able to sustain and progressively strengthen Welsh representations as it works towards an answer.</p>
+<p>By the final layer, the ratios are almost identical for Pant-4B and Pant-3.7B-FOCUS. What stands out is how differently the trends evolve through the layers. In Pant-4B, the Welsh signal fluctuates considerably before strengthening sharply in the final layers. In Pant-3.7B-FOCUS, both the Welsh answer probabilities and the recovery of the Welsh-to-English ratio follow a smoother, more controlled progression.</p>
+<p>These results suggest that Welsh may have become more integrated into the model's internal representational space. Although English remains prominent throughout the intermediate layers, Pant-3.7B-FOCUS appears better able to sustain and progressively strengthen Welsh representations as it works towards an answer.</p>
 </article>
   </main>
   <script>
