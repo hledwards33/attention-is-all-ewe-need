@@ -7,6 +7,16 @@
   <link rel="icon" href="../../welsh-ai.svg">
   <meta name="color-scheme" content="light dark">
   <link rel="stylesheet" href="article.css?v=fbe03783f76d5a5b">
+  <style>
+    .hero .series-label {
+      margin: 0 0 .75rem;
+      color: var(--muted);
+      font: 700 .8rem/1.4 var(--sans);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .series-next { border-top: 1px solid var(--rule); margin-top: 3rem; padding-top: 1.5rem; }
+  </style>
   <script>
     try {
       const theme = localStorage.getItem('pant-theme');
@@ -49,6 +59,7 @@
   <main>
     <div class="hero">
       <div>
+        <p class="series-label">AI Code-Switching · Part 1</p>
         <h1>AI <span>Code-Switching</span>: Why a <span>Fine-Tuned</span> LLM Thinks Like a <span>Second-Language</span> Learner</h1>
         <p>By <a href="https://huggingface.co/hledwards33">Harry Edwards</a></p>
         <p class="reading-time">
@@ -293,7 +304,7 @@
 <h3 id="language-steering">Language steering</h3>
 <p>We subtract the average English hidden state from the average Welsh one at each layer. Adding or subtracting a scaled version of this difference lets us test whether the answer language shifts.</p>
 <p><em>Click to go back to where you were — <a href="#ref-steer-the-language-direction">steer the language direction</a> · <a href="#ref-difference-of-means-method">difference-of-means method</a>.</em></p>
-</article>
+<p class="series-next">Continue reading <a href="../can-ai-think-in-welsh/">AI Code-Switching · Part 2: Can We Teach an AI to Think in Welsh?</a> (in progress).</p></article>
   </main>
   <script>
     const toggle = document.querySelector('#theme');
